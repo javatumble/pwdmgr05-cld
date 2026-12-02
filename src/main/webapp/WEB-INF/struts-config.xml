@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE struts-config PUBLIC
+    "-//Apache Software Foundation//DTD Struts Configuration 1.3//EN"
+    "http://struts.apache.org/dtds/struts-config_1_3.dtd">
+
+<!--
+  The map of the application. Struts reads it once at start-up.
+  An address such as /entrySave.do is looked up here, the form bean is filled from the request, and the Action runs.
+-->
+<struts-config>
+
+  <!-- ===== Form beans: the objects Struts fills from the submitted form ===== -->
+  <form-beans>
+    <form-bean name="loginForm"  type="com.example.vault.web.form.LoginForm"/>
+    <form-bean name="setupForm"  type="com.example.vault.web.form.SetupForm"/>
+    <form-bean name="entryForm"  type="com.example.vault.web.form.EntryForm"/>
+    <form-bean name="importForm" type="com.example.vault.web.form.ImportForm"/>
+
+    <!-- "Dyna" forms need no Java class: the fields are declared here -->
+    <form-bean name="categoryForm" type="org.apache.struts.action.DynaActionForm">
+      <form-property name="name" type="java.lang.String" initial=""/>
+    </form-bean>
+    <form-bean name="passwordForm" type="org.apache.struts.action.DynaActionForm">
+      <form-property name="current" type="java.lang.String" initial=""/>
+      <form-property name="next"    type="java.lang.String" initial=""/>
+      <form-property name="confirm" type="java.lang.String" initial=""/>
+    </form-bean>
+  </form-beans>
+
+  <!-- ===== What happens when an Action throws an exception ===== -->
+  <global-exceptions>
+    <exception key="error.notfound" type="com.example.vault.service.NotFoundException"
+               handler="com.example.vault.web.VaultExceptionHandler" path="/WEB-INF/pages/error.jsp"/>
+    <exception key="error.unexpected" type="java.lang.Exception"
+               handler="com.example.vault.web.VaultExceptionHandler" path="/WEB-INF/pages/error.jsp"/>
+  </global-exceptions>
+
+  <!-- ===== Action mappings: address -> Action class + form + where to go next =====
+       parameter = the NAME OF THE METHOD to call in the class (MappingDispatchAction).
+       forward "show" = the JSP page to display. validate="true" runs the form's validate() first,
+       and "input" is the page to show again when validation fails. -->
+  <action-mappings>
+
+    <action path="/home" forward="/entries.do"/>
+
+    <!-- login, setup, logout -->
+    <action path="/loginForm" type="com.example.vault.web.action.AuthAction" parameter="loginForm"
+            name="loginForm" scope="request" validate="false">
+      <forward name="show" path="/WEB-INF/pages/login.jsp"/>
+    </action>
+    <action path="/login" type="com.example.vault.web.action.AuthAction" parameter="login"
+            name="loginForm" scope="request" validate="true" input="/WEB-INF/pages/login.jsp">
+      <forward name="show" path="/WEB-INF/pages/login.jsp"/>
+    </action>
+    <action path="/setupForm" type="com.example.vault.web.action.AuthAction" parameter="setupForm"
+            name="setupForm" scope="request" validate="false">
+      <forward name="show" path="/WEB-INF/pages/setup.jsp"/>
+    </action>
+    <action path="/setup" type="com.example.vault.web.action.AuthAction" parameter="setup"
+            name="setupForm" scope="request" validate="true" input="/WEB-INF/pages/setup.jsp">
+      <forward name="show" path="/WEB-INF/pages/setup.jsp"/>
+    </action>
+    <action path="/logout" type="com.example.vault.web.action.AuthAction" parameter="logout"/>
+
+    <!-- entries -->
+    <action path="/entries" type="com.example.vault.web.action.EntryAction" parameter="list">
+      <forward name="show" path="/WEB-INF/pages/entryList.jsp"/>
+    </action>
+    <action path="/entryView" type="com.example.vault.web.action.EntryAction" parameter="view">
+      <forward name="show" path="/WEB-INF/pages/entryView.jsp"/>
+    </action>
+    <action path="/entryNew" type="com.example.vault.web.action.EntryAction" parameter="newForm"
+            name="entryForm" scope="request" validate="false">
+      <forward name="show" path="/WEB-INF/pages/entryForm.jsp"/>
+    </action>
+    <action path="/entryEdit" type="com.example.vault.web.action.EntryAction" parameter="editForm"
+            name="entryForm" scope="request" validate="false">
+      <forward name="show" path="/WEB-INF/pages/entryForm.jsp"/>
+    </action>
+    <action path="/entrySave" type="com.example.vault.web.action.EntryAction" parameter="save"
+            name="entryForm" scope="request" validate="false">
+      <forward name="show" path="/WEB-INF/pages/entryForm.jsp"/>
+    </action>
+    <action path="/entryDelete" type="com.example.vault.web.action.EntryAction" parameter="delete"/>
+
+    <!-- categories -->
+    <action path="/categories" type="com.example.vault.web.action.CategoryAction" parameter="list">
+      <forward name="show" path="/WEB-INF/pages/categories.jsp"/>
+    </action>
+    <action path="/categoryAdd" type="com.example.vault.web.action.CategoryAction" parameter="add"
+            name="categoryForm" scope="request" validate="false"/>
+    <action path="/categoryRename" type="com.example.vault.web.action.CategoryAction" parameter="rename"
+            name="categoryForm" scope="request" validate="false"/>
+    <action path="/categoryDelete" type="com.example.vault.web.action.CategoryAction" parameter="delete"/>
+
+    <!-- import / export -->
+    <action path="/transfer" type="com.example.vault.web.action.TransferAction" parameter="page"
+            name="importForm" scope="request" validate="false">
+      <forward name="show" path="/WEB-INF/pages/transfer.jsp"/>
+    </action>
+    <action path="/export" type="com.example.vault.web.action.TransferAction" parameter="export"/>
+    <action path="/import" type="com.example.vault.web.action.TransferAction" parameter="importFile"
+            name="importForm" scope="request" validate="false"/>
+
+    <!-- account -->
+    <action path="/account" type="com.example.vault.web.action.AccountAction" parameter="page">
+      <forward name="show" path="/WEB-INF/pages/account.jsp"/>
+    </action>
+    <action path="/accountPassword" type="com.example.vault.web.action.AccountAction" parameter="changePassword"
+            name="passwordForm" scope="request" validate="false"/>
+  </action-mappings>
+
+  <!-- At most 2 MB per uploaded file -->
+  <controller maxFileSize="2M"/>
+
+  <!-- Texts (error messages): src/main/resources/ApplicationResources.properties -->
+  <message-resources parameter="ApplicationResources"/>
+
+  <!-- Tiles: reads the page layouts from tiles-defs.xml -->
+  <plug-in className="org.apache.struts.tiles.TilesPlugin">
+    <set-property property="definitions-config" value="/WEB-INF/tiles-defs.xml"/>
+    <set-property property="moduleAware" value="true"/>
+  </plug-in>
+</struts-config>

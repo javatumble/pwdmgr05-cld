@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+    "-//Apache Software Foundation//DTD Tiles Configuration 1.1//EN"
+    "http://struts.apache.org/dtds/tiles-config_1_1.dtd">
+
+<tiles-definitions>
+
+  <!-- Base layout: sidebar + main area. Pages fill in "title" and "body". -->
+  <definition name="main.layout" path="/WEB-INF/layout/main.jsp">
+    <put name="title"   value="Vault" type="string"/>
+    <put name="sidebar" value="/WEB-INF/layout/sidebar.jsp" type="page"/>
+    <put name="body"    value="/WEB-INF/layout/empty.jsp" type="page"/>
+  </definition>
+
+  <!-- Base layout for the centered login/setup card -->
+  <definition name="auth.layout" path="/WEB-INF/layout/auth.jsp">
+    <put name="title" value="Vault" type="string"/>
+    <put name="body"  value="/WEB-INF/layout/empty.jsp" type="page"/>
+  </definition>
+
+  <!-- One definition per page. "extends" copies the base and replaces the attributes named here. -->
+  <definition name="login" extends="auth.layout">
+    <put name="title" value="Sign in" type="string"/>
+    <put name="body"  value="/WEB-INF/body/login.jsp" type="page"/>
+  </definition>
+  <definition name="setup" extends="auth.layout">
+    <put name="title" value="Create your account" type="string"/>
+    <put name="body"  value="/WEB-INF/body/setup.jsp" type="page"/>
+  </definition>
+
+  <definition name="entry.list" extends="main.layout">
+    <put name="title" value="Entries" type="string"/>
+    <put name="body"  value="/WEB-INF/body/entryList.jsp" type="page"/>
+  </definition>
+  <definition name="entry.view" extends="main.layout">
+    <put name="title" value="Entry" type="string"/>
+    <put name="body"  value="/WEB-INF/body/entryView.jsp" type="page"/>
+  </definition>
+  <definition name="entry.form" extends="main.layout">
+    <put name="title" value="Entry" type="string"/>
+    <put name="body"  value="/WEB-INF/body/entryForm.jsp" type="page"/>
+  </definition>
+  <definition name="categories" extends="main.layout">
+    <put name="title" value="Categories" type="string"/>
+    <put name="body"  value="/WEB-INF/body/categories.jsp" type="page"/>
+  </definition>
+  <definition name="transfer" extends="main.layout">
+    <put name="title" value="Import / Export" type="string"/>
+    <put name="body"  value="/WEB-INF/body/transfer.jsp" type="page"/>
+  </definition>
+  <definition name="account" extends="main.layout">
+    <put name="title" value="Account" type="string"/>
+    <put name="body"  value="/WEB-INF/body/account.jsp" type="page"/>
+  </definition>
+  <definition name="error" extends="main.layout">
+    <put name="title" value="Error" type="string"/>
+    <put name="body"  value="/WEB-INF/body/error.jsp" type="page"/>
+  </definition>
+
+</tiles-definitions>
